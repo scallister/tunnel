@@ -144,7 +144,8 @@ bin="${bin_dir}/frpc-${VERSION}-${arch}"
 mkdir -p "$bin_dir"
 
 if [[ ! -x "$bin" ]]; then
-  tmp="$(mktemp -d)"
+  # Publish a verified executable atomically for concurrent first runs.
+  tmp="$(mktemp -d "${bin_dir}/.frpc-install.XXXXXX")"
   trap 'rm -rf "$tmp"' EXIT
   archive="${tmp}/frp.tar.gz"
   url="https://github.com/fatedier/frp/releases/download/v${VERSION}/frp_${VERSION}_linux_${arch}.tar.gz"
@@ -155,7 +156,8 @@ if [[ ! -x "$bin" ]]; then
     exit 1
   fi
   tar -xzf "$archive" -C "$tmp"
-  install -m 0755 "${tmp}/frp_${VERSION}_linux_${arch}/frpc" "$bin"
+  install -m 0755 "${tmp}/frp_${VERSION}_linux_${arch}/frpc" "${tmp}/frpc"
+  mv -f -- "${tmp}/frpc" "$bin"
   rm -rf "$tmp"
   trap - EXIT
 fi
